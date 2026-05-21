@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BabyPowderStudios Radlastwaage Preview</title>
+  <style>
+    :root {
+      --brand-blue: #0067FF;
+      --brand-blue-strong: #005EE9;
+      --ice: #E7F6FF;
+      --paper: #FFFFFF;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 40px;
+      font-family: Arial, sans-serif;
+      color: var(--paper);
+      background: radial-gradient(circle at top, #13203a 0%, #070614 58%, #04030b 100%);
+    }
+    a { color: inherit; }
+    body.drawer-open,
+    body.powder-burst { overflow: hidden; }
+    .drawer-toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 190;
+      width: 54px;
+      height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: none;
+      border-radius: 18px;
+      background: rgba(15, 23, 42, 0.86);
+      color: var(--paper);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+    }
+    .drawer-toggle:hover { background: rgba(20, 32, 59, 0.95); }
+    .drawer-toggle-line {
+      display: block;
+      width: 22px;
+      height: 2px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 9, 19, 0.48);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      z-index: 170;
+    }
+    .drawer-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100vh;
+      width: min(320px, 86vw);
+      padding: 24px 18px 20px;
+      background: rgba(7, 6, 20, 0.96);
+      border-left: 1px solid rgba(209, 218, 229, 0.14);
+      box-shadow: -18px 0 36px rgba(0, 0, 0, 0.35);
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      z-index: 180;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .side-drawer.open { transform: translateX(0); }
+    .side-drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .side-drawer-title {
+      margin: 0;
+      color: var(--paper);
+      font-size: 1.02rem;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .side-drawer-copy {
+      margin: 8px 0 0;
+      color: #dce8ff;
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+    .side-drawer-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--paper);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 1.15rem;
+    }
+    .side-drawer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(209, 218, 229, 0.12);
+    }
+    .side-drawer-label {
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a9c7ff;
+    }
+    .locale-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .locale-option {
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(169, 199, 255, 0.18);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--paper);
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: bold;
+    }
+    .locale-option.active {
+      background: linear-gradient(135deg, rgba(0, 103, 255, 0.9), rgba(0, 78, 200, 0.85));
+      border-color: rgba(169, 199, 255, 0.5);
+      box-shadow: 0 12px 26px rgba(0, 103, 255, 0.28);
+    }
+    .side-drawer-note {
+      margin: 0;
+      color: #9eb8df;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding: 24px 92px 24px 24px;
+      border-radius: 24px;
+      border: 1px solid rgba(209, 218, 229, 0.16);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(0, 103, 255, 0.22));
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+      margin-bottom: 22px;
+    }
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(231, 246, 255, 0.14);
+      color: inherit;
+    }
+    .brand-logo {
+      width: 56px;
+      height: 54px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #fff;
+      padding: 6px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a9c7ff;
+    }
+    .brand-name {
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+    .brand-tagline {
+      font-size: 0.92rem;
+      color: var(--ice);
+    }
+    .hero-text-wrap { max-width: 470px; }
+    h1 {
+      margin: 0;
+      font-size: 2.45rem;
+      line-height: 1.05;
+    }
+    .hero-text {
+      margin: 10px 0 0;
+      color: var(--ice);
+      line-height: 1.6;
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(231, 246, 255, 0.14);
+      font-size: 0.92rem;
+    }
+    h2 {
+      color: var(--ice);
+      font-size: 0.98rem;
+      margin: 24px 0 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .car-layout {
+      display: grid;
+      grid-template-columns: 1fr 180px 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      width: 100%;
+      margin: 0 auto;
+      align-items: center;
+    }
+    .card,
+    .stat-card,
+    .site-footer {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(209, 218, 229, 0.12);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+    .card {
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+    }
+    .pos-label {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: #cfe0ff;
+      margin-bottom: 6px;
+      letter-spacing: 0.08em;
+    }
+    .weight {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    .unit {
+      font-size: 0.82rem;
+      color: #cbd8f2;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+    .center-box {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      min-height: 260px;
+      background: linear-gradient(180deg, #0067FF, #0d2d63);
+      border-radius: 22px;
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 16px 36px rgba(0, 61, 160, 0.45);
+    }
+    .center-label {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 6px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+    .total-weight {
+      font-size: 2.3rem;
+      font-weight: bold;
+    }
+    .stats {
+      width: 100%;
+      margin: 18px auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .stat-card {
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: #cbd8f2;
+      margin-bottom: 6px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: bold;
+    }
+    .stat-pct {
+      font-size: 0.9rem;
+      color: #a9c7ff;
+      margin-top: 4px;
+    }
+    .cross-value { color: #83bbff; }
+    .btn-tare,
+    .btn-cal,
+    .btn-cal-tare,
+    .footer-link {
+      text-decoration: none;
+    }
+    .btn-tare {
+      display: inline-block;
+      padding: 12px 32px;
+      background: linear-gradient(135deg, #0067FF, #005EE9);
+      color: #fff;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: bold;
+      box-shadow: 0 14px 28px rgba(0, 103, 255, 0.28);
+    }
+    .cal-panel {
+      width: 100%;
+      margin: 18px auto;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(209, 218, 229, 0.12);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      border-radius: 22px;
+      overflow: hidden;
+    }
+    .cal-panel summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px;
+      cursor: pointer;
+      list-style: none;
+    }
+    .cal-panel summary::-webkit-details-marker { display: none; }
+    .cal-panel summary:hover { background: rgba(255, 255, 255, 0.04); }
+    .cal-summary-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cal-summary-title {
+      color: var(--ice);
+      font-size: 0.98rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+    .cal-summary-text {
+      font-size: 0.88rem;
+      color: #d7e5ff;
+      line-height: 1.5;
+    }
+    .cal-summary-icon {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(169, 199, 255, 0.24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #cfe0ff;
+      font-size: 1.1rem;
+    }
+    .cal-panel[open] .cal-summary-icon { transform: rotate(180deg); }
+    .cal-content {
+      padding: 0 20px 20px;
+      border-top: 1px solid rgba(209, 218, 229, 0.1);
+    }
+    .cal-content h2 {
+      margin: 18px 0 12px;
+      text-align: left;
+    }
+    .cal-steps {
+      font-size: 0.88rem;
+      color: #d7e5ff;
+      margin: 0 0 14px;
+      line-height: 1.7;
+    }
+    .cal-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .cal-table td,
+    .cal-table th {
+      padding: 8px 4px;
+      text-align: left;
+    }
+    .cal-table td { border-top: 1px solid rgba(209, 218, 229, 0.1); }
+    .cal-table thead th {
+      border-bottom: 1px solid rgba(209, 218, 229, 0.1);
+      color: #cfe0ff;
+      font-size: 0.8rem;
+    }
+    .cal-pos {
+      font-weight: bold;
+      color: #cfe0ff;
+      width: 40px;
+    }
+    .btn-cal-tare,
+    .footer-link {
+      display: inline-flex;
+      padding: 7px 11px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ice);
+      border: 1px solid rgba(169, 199, 255, 0.26);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+    .cal-input {
+      background: rgba(7, 6, 20, 0.7);
+      border: 1px solid rgba(169, 199, 255, 0.35);
+      color: var(--paper);
+      border-radius: 10px;
+      padding: 8px 10px;
+      width: 130px;
+      font-size: 0.85rem;
+      margin-right: 6px;
+    }
+    .btn-cal {
+      display: inline-block;
+      padding: 8px 12px;
+      background: linear-gradient(135deg, #0067FF, #005EE9);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .cal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .cal-action-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .site-footer {
+      max-width: 980px;
+      margin: 26px auto 0;
+      padding: 22px;
+      border-radius: 24px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+      gap: 18px;
+    }
+    .footer-title {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #a9c7ff;
+    }
+    .footer-card p {
+      margin: 0 0 10px;
+      color: #dce8ff;
+      line-height: 1.7;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .powder-storm {
+      position: fixed;
+      inset: -12vh 0 0;
+      pointer-events: none;
+      overflow: hidden;
+      opacity: 0;
+      z-index: 120;
+    }
+    .powder-storm.active { opacity: 1; }
+    .powder-storm::before,
+    .powder-storm::after {
+      content: "";
+      position: absolute;
+      left: -10%;
+      right: -10%;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .powder-storm.active::before {
+      top: -6vh;
+      height: 34vh;
+      background: linear-gradient(180deg, rgba(244, 247, 255, 0.92), rgba(244, 247, 255, 0));
+      filter: blur(16px);
+      animation: powder-haze-top 1.25s ease-out forwards;
+    }
+    .powder-storm.active::after {
+      top: 18vh;
+      height: 42vh;
+      background: radial-gradient(circle at 50% 40%, rgba(235, 241, 250, 0.32), rgba(235, 241, 250, 0));
+      filter: blur(22px);
+      animation: powder-haze-mid 1.4s ease-out forwards;
+    }
+    .powder-puff {
+      position: absolute;
+      top: -18vh;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.96), rgba(237, 242, 248, 0.84) 52%, rgba(219, 228, 240, 0.18) 76%, rgba(219, 228, 240, 0) 100%);
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
+      opacity: 0;
+      animation: powder-fall 1.3s linear forwards;
+    }
+    .powder-burst .hero,
+    .powder-burst .car-layout,
+    .powder-burst .stats,
+    .powder-burst .cal-panel,
+    .powder-burst .site-footer {
+      filter: saturate(0.88) brightness(0.97);
+    }
+    @keyframes powder-fall {
+      0% { transform: translate3d(0, -8vh, 0) scale(0.82) rotate(0deg); opacity: 0; }
+      12% { opacity: var(--flake-opacity, 0.78); }
+      100% { transform: translate3d(var(--drift, 0px), 112vh, 0) scale(1.18) rotate(var(--spin, 90deg)); opacity: 0; }
+    }
+    @keyframes powder-haze-top {
+      0% { opacity: 0; }
+      18% { opacity: 0.92; }
+      100% { opacity: 0; transform: translateY(18vh); }
+    }
+    @keyframes powder-haze-mid {
+      0% { opacity: 0; }
+      24% { opacity: 0.34; }
+      100% { opacity: 0; transform: translateY(14vh); }
+    }
+    @media (max-width: 780px) {
+      body { padding: 18px 12px 32px; }
+      .drawer-toggle { top: 12px; right: 12px; }
+      .hero { padding: 72px 20px 20px; }
+      .hero-text-wrap { max-width: none; }
+      .car-layout { grid-template-columns: 1fr 1fr; grid-template-areas: 'vl vr' 'total total' 'hl hr'; grid-template-rows: auto auto auto; }
+      #c-vl { grid-area: vl; }
+      #c-vr { grid-area: vr; }
+      #c-hl { grid-area: hl; }
+      #c-hr { grid-area: hr; }
+      .center-box { grid-area: total; grid-column: 1 / 3; grid-row: 2; justify-self: stretch; width: 100%; min-height: 150px; }
+      .stats { grid-template-columns: 1fr; }
+      .cal-panel summary { padding: 18px; }
+      .cal-content { padding: 0 18px 18px; }
+      .cal-actions,
+      .cal-action-group { flex-direction: column; align-items: stretch; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .brand-link { width: 100%; }
+      .side-drawer { width: min(320px, 92vw); }
+    }
+  </style>
+</head>
+<body>
+  <button id="menu-toggle" class="drawer-toggle" type="button" aria-controls="language-drawer" aria-expanded="false" aria-label="Menü öffnen" title="Menü öffnen">
+    <span class="drawer-toggle-line"></span>
+    <span class="drawer-toggle-line"></span>
+    <span class="drawer-toggle-line"></span>
+  </button>
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="language-drawer" class="side-drawer" aria-hidden="true">
+    <div class="side-drawer-header">
+      <div>
+        <div id="menu-title" class="side-drawer-title">Anzeige</div>
+        <p id="menu-copy" class="side-drawer-copy">Sprache für diese Ansicht wählen.</p>
+      </div>
+      <button id="menu-close" class="side-drawer-close" type="button" aria-label="Menü schließen" title="Menü schließen">&#x2715;</button>
+    </div>
+    <div class="side-drawer-section">
+      <div id="menu-language-label" class="side-drawer-label">Sprache</div>
+      <div class="locale-switch">
+        <button class="locale-option active" type="button" data-locale="de" aria-pressed="true">Deutsch</button>
+        <button class="locale-option" type="button" data-locale="en" aria-pressed="false">English</button>
+      </div>
+      <p id="menu-note" class="side-drawer-note">Die Auswahl wird in diesem Browser gespeichert.</p>
+    </div>
+  </aside>
+
+  <div class="page">
+    <div class="hero">
+      <a class="brand-link" href="https://babypowderstudios.com" target="_blank" rel="noopener noreferrer">
+        <img class="brand-logo" src="https://babypowderstudios.com/wp-content/uploads/2026/01/cropped-cropped-20250324_065648000_iOS-67x65.webp" alt="BabyPowderStudios Logo">
+        <span class="brand-copy">
+          <span class="eyebrow">Powered by</span>
+          <span class="brand-name">BabyPowderStudios</span>
+          <span class="brand-tagline">Details für dein Auto.</span>
+        </span>
+      </a>
+      <div class="hero-text-wrap">
+        <h1>Radlastwaage</h1>
+        <p class="hero-text">Präzise Radlast-, Achslast- und Kreuzlastwerte für Setup, Kalibrierung und schnelle Fahrwerksarbeit.</p>
+        <div class="hero-meta">
+          <span class="meta-pill">Maximale Passion - Minimaler Preis.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="car-layout">
+      <div id="c-vl" class="card">
+        <div class="pos-label">VL</div>
+        <div class="weight">312.4</div>
+        <div class="unit">kg</div>
+      </div>
+      <div class="center-box">
+        <div class="center-label">Gesamt</div>
+        <div class="total-weight">1196.5</div>
+        <div class="unit">kg</div>
+      </div>
+      <div id="c-vr" class="card">
+        <div class="pos-label">VR</div>
+        <div class="weight">298.1</div>
+        <div class="unit">kg</div>
+      </div>
+      <div id="c-hl" class="card">
+        <div class="pos-label">HL</div>
+        <div class="weight">284.7</div>
+        <div class="unit">kg</div>
+      </div>
+      <div id="c-hr" class="card">
+        <div class="pos-label">HR</div>
+        <div class="weight">301.3</div>
+        <div class="unit">kg</div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Vorderachse (VL+VR)</div>
+        <div class="stat-value">610.5 kg</div>
+        <div class="stat-pct">51.0 %</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Hinterachse (HL+HR)</div>
+        <div class="stat-value">586.0 kg</div>
+        <div class="stat-pct">49.0 %</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kreuzwert (VL+HR)</div>
+        <div class="stat-value cross-value">613.7 kg</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Kreuzwert (VR+HL)</div>
+        <div class="stat-value cross-value">582.8 kg</div>
+      </div>
+    </div>
+
+    <details class="cal-panel">
+      <summary>
+        <span class="cal-summary-copy">
+          <span class="cal-summary-title">&#x1F527; Kalibrierung</span>
+          <span class="cal-summary-text">Eingeklappt, damit Tara und Kalibrierung nicht versehentlich ausgelöst werden.</span>
+        </span>
+        <span class="cal-summary-icon">&#x2304;</span>
+      </summary>
+      <div class="cal-content">
+        <h2>&#x1F527; Kalibrierung</h2>
+        <div class="cal-steps">1. Waage leer lassen &rarr; <b>Tara setzen</b> klicken<br>2. Geeichtes Gewicht auflegen<br>3. Gewicht in kg eingeben &rarr; <b>Kalibrieren</b> klicken<br><span style="color:#a9c7ff">&#x26A0; Bei falschen Werten zuerst <b>Werkseinstellungen</b> klicken!</span></div>
+        <table class="cal-table">
+          <thead>
+            <tr>
+              <th>Rad</th>
+              <th>Schritt 1</th>
+              <th>Schritt 2 &amp; 3</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cal-pos">VL</td>
+              <td><span class="btn-cal-tare">Tara setzen</span></td>
+              <td><input class="cal-input" type="text" placeholder="Gewicht (kg)"><span class="btn-cal">Kalibrieren</span></td>
+            </tr>
+            <tr>
+              <td class="cal-pos">VR</td>
+              <td><span class="btn-cal-tare">Tara setzen</span></td>
+              <td><input class="cal-input" type="text" placeholder="Gewicht (kg)"><span class="btn-cal">Kalibrieren</span></td>
+            </tr>
+            <tr>
+              <td class="cal-pos">HL</td>
+              <td><span class="btn-cal-tare">Tara setzen</span></td>
+              <td><input class="cal-input" type="text" placeholder="Gewicht (kg)"><span class="btn-cal">Kalibrieren</span></td>
+            </tr>
+            <tr>
+              <td class="cal-pos">HR</td>
+              <td><span class="btn-cal-tare">Tara setzen</span></td>
+              <td><input class="cal-input" type="text" placeholder="Gewicht (kg)"><span class="btn-cal">Kalibrieren</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="cal-actions">
+          <div class="cal-action-group">
+            <span class="btn-tare">&#x2716; Alle Nullpunkte setzen</span>
+          </div>
+          <div class="cal-action-group">
+            <a id="reset-link" class="btn-cal-tare" href="#">&#x21BA; Werkseinstellungen</a>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="cal-panel">
+      <summary>
+        <span class="cal-summary-copy">
+          <span id="ota-summary-title" class="cal-summary-title">&#x21BB; Firmware-Update</span>
+          <span id="ota-summary-text" class="cal-summary-text">Upload auf dem Master, Verteilung an alle online Waagen und automatische Selbstinstallation.</span>
+        </span>
+        <span class="cal-summary-icon">&#x2304;</span>
+      </summary>
+      <div class="cal-content">
+        <h2 id="ota-heading">&#x21BB; Firmware-Update</h2>
+        <div id="ota-copy" class="cal-steps">1. Alle vier Waagen müssen online sein.<br>2. <b>firmware.bin</b> aus dem PlatformIO-Build hochladen.<br>3. Der Master speichert die Datei, die Slaves laden sie vom Master und installieren sie selbstständig.<br><span style="color:#a9c7ff">&#x26A0; Der Master aktualisiert sich zuletzt und startet danach neu.</span></div>
+        <form id="ota-upload-form" action="/ota/upload" method="post" enctype="multipart/form-data">
+          <input id="ota-file" class="cal-input" type="file" name="firmware" accept=".bin,application/octet-stream" required>
+          <div class="cal-actions">
+            <div class="cal-action-group">
+              <button id="ota-submit" type="submit" class="btn-cal">Firmware verteilen</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </details>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-card">
+          <div class="footer-title">Über dieses Projekt</div>
+          <p>Diese Radlastwaage visualisiert Rad-, Achs- und Kreuzlasten direkt am Fahrzeug und unterstützt schnelles Setup, Kalibrierung und reproduzierbare Fahrwerksarbeit.</p>
+        </div>
+        <div class="footer-card">
+          <div class="footer-title">BabyPowderStudios</div>
+          <p><strong>Details für dein Auto.</strong> BabyPowderStudios steht für gezielt entwickelte oder sorgfältig ausgewählte Performance- und Fahrwerksteile mit dem Anspruch: Maximale Passion - Minimaler Preis.</p>
+          <div class="footer-links">
+            <a class="footer-link" href="https://babypowderstudios.com" target="_blank" rel="noopener noreferrer">babypowderstudios.com</a>
+            <a class="footer-link" href="https://babypowderstudios.com/shop-2/" target="_blank" rel="noopener noreferrer">Shop</a>
+            <a class="footer-link" href="https://babypowderstudios.com/ueber-uns/" target="_blank" rel="noopener noreferrer">Über uns</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function() {
+      var LOCALES = {
+        de: {
+          pageTitle: 'BabyPowderStudios Radlastwaage Preview',
+          menuOpen: 'Menü öffnen',
+          menuClose: 'Menü schließen',
+          menuTitle: 'Anzeige',
+          menuCopy: 'Sprache für diese Ansicht wählen.',
+          menuLanguageLabel: 'Sprache',
+          menuNote: 'Die Auswahl wird in diesem Browser gespeichert.',
+          heroEyebrow: 'Powered by',
+          brandTagline: 'Details für dein Auto.',
+          heroTitle: 'Radlastwaage',
+          heroText: 'Präzise Radlast-, Achslast- und Kreuzlastwerte für Setup, Kalibrierung und schnelle Fahrwerksarbeit.',
+          heroMeta: 'Maximale Passion - Minimaler Preis.',
+          totalLabel: 'Gesamt',
+          frontAxle: 'Vorderachse (VL+VR)',
+          rearAxle: 'Hinterachse (HL+HR)',
+          cross1: 'Kreuzwert (VL+HR)',
+          cross2: 'Kreuzwert (VR+HL)',
+          calibrationSummaryTitle: '&#x1F527; Kalibrierung',
+          calibrationSummaryText: 'Eingeklappt, damit Tara und Kalibrierung nicht versehentlich ausgelöst werden.',
+          calibrationHeading: '&#x1F527; Kalibrierung',
+          calibrationSteps: '1. Waage leer lassen &rarr; <b>Tara setzen</b> klicken<br>2. Geeichtes Gewicht auflegen<br>3. Gewicht in kg eingeben &rarr; <b>Kalibrieren</b> klicken<br><span style="color:#a9c7ff">&#x26A0; Bei falschen Werten zuerst <b>Werkseinstellungen</b> klicken!</span>',
+          wheelHeader: 'Rad',
+          step1: 'Schritt 1',
+          step23: 'Schritt 2 &amp; 3',
+          tareSet: 'Tara setzen',
+          weightPlaceholder: 'Gewicht (kg)',
+          calibrate: 'Kalibrieren',
+          tareAllButton: '&#x2716; Alle Nullpunkte setzen',
+          factoryResetButton: '&#x21BA; Werkseinstellungen',
+          otaSummaryTitle: '&#x21BB; Firmware-Update',
+          otaSummaryText: 'Upload auf dem Master, Verteilung an alle online Waagen und automatische Selbstinstallation.',
+          otaHeading: '&#x21BB; Firmware-Update',
+          otaCopy: '1. Alle vier Waagen müssen online sein.<br>2. <b>firmware.bin</b> aus dem PlatformIO-Build hochladen.<br>3. Der Master speichert die Datei, die Slaves laden sie vom Master und installieren sie selbstständig.<br><span style="color:#a9c7ff">&#x26A0; Der Master aktualisiert sich zuletzt und startet danach neu.</span>',
+          otaFileLabel: 'Firmware-Datei (.bin)',
+          otaButton: 'Firmware verteilen',
+          confirmReset: 'Kalibrierung wirklich zurücksetzen?',
+          aboutTitle: 'Über dieses Projekt',
+          aboutText: 'Diese Radlastwaage visualisiert Rad-, Achs- und Kreuzlasten direkt am Fahrzeug und unterstützt schnelles Setup, Kalibrierung und reproduzierbare Fahrwerksarbeit.',
+          brandBody: '<strong>Details für dein Auto.</strong> BabyPowderStudios steht für gezielt entwickelte oder sorgfältig ausgewählte Performance- und Fahrwerksteile mit dem Anspruch: Maximale Passion - Minimaler Preis.',
+          shopLink: 'Shop',
+          aboutLink: 'Über uns',
+          brandLogoAlt: 'BabyPowderStudios Logo'
+        },
+        en: {
+          pageTitle: 'BabyPowderStudios Wheel Load Scale Preview',
+          menuOpen: 'Open menu',
+          menuClose: 'Close menu',
+          menuTitle: 'Display',
+          menuCopy: 'Choose the language for this view.',
+          menuLanguageLabel: 'Language',
+          menuNote: 'This choice is stored in this browser.',
+          heroEyebrow: 'Powered by',
+          brandTagline: 'Details for your car.',
+          heroTitle: 'Wheel Load Scale',
+          heroText: 'Precise wheel, axle, and cross-weight values for setup, calibration, and fast suspension work.',
+          heroMeta: 'Maximum passion - minimal price.',
+          totalLabel: 'Total',
+          frontAxle: 'Front axle (VL+VR)',
+          rearAxle: 'Rear axle (HL+HR)',
+          cross1: 'Cross weight (VL+HR)',
+          cross2: 'Cross weight (VR+HL)',
+          calibrationSummaryTitle: '&#x1F527; Calibration',
+          calibrationSummaryText: 'Collapsed by default so tare and calibration are not triggered accidentally.',
+          calibrationHeading: '&#x1F527; Calibration',
+          calibrationSteps: '1. Leave the scale unloaded &rarr; click <b>Set tare</b><br>2. Place a known reference weight on the scale<br>3. Enter the weight in kg &rarr; click <b>Calibrate</b><br><span style="color:#a9c7ff">&#x26A0; If the values look wrong, use <b>Factory reset</b> first.</span>',
+          wheelHeader: 'Wheel',
+          step1: 'Step 1',
+          step23: 'Steps 2 &amp; 3',
+          tareSet: 'Set tare',
+          weightPlaceholder: 'Weight (kg)',
+          calibrate: 'Calibrate',
+          tareAllButton: '&#x2716; Tare all scales',
+          factoryResetButton: '&#x21BA; Factory reset',
+          otaSummaryTitle: '&#x21BB; Firmware Update',
+          otaSummaryText: 'Upload to the master, distribution to every online scale, and automatic self-installation.',
+          otaHeading: '&#x21BB; Firmware Update',
+          otaCopy: '1. All four scales must be online.<br>2. Upload the <b>firmware.bin</b> file from the PlatformIO build.<br>3. The master stores the file, the slaves download it from the master, and install it automatically.<br><span style="color:#a9c7ff">&#x26A0; The master updates itself last and then reboots.</span>',
+          otaFileLabel: 'Firmware file (.bin)',
+          otaButton: 'Deploy firmware',
+          confirmReset: 'Reset calibration values?',
+          aboutTitle: 'About this project',
+          aboutText: 'This wheel load scale visualizes wheel, axle, and cross weights directly on the vehicle and supports fast setup, calibration, and repeatable suspension work.',
+          brandBody: '<strong>Details for your car.</strong> BabyPowderStudios stands for purpose-built or carefully selected performance and suspension parts with one goal: maximum passion - minimal price.',
+          shopLink: 'Shop',
+          aboutLink: 'About us',
+          brandLogoAlt: 'BabyPowderStudios logo'
+        }
+      };
+
+      var currentLocale = 'de';
+      var drawer = null;
+      var drawerBackdrop = null;
+      var drawerToggle = null;
+      var drawerHideTimer = 0;
+      var powderStorm = null;
+      var powderActive = false;
+      var lastShakeAt = 0;
+      var lastMotionEnergy = null;
+
+      function forEachNode(list, fn) {
+        var index;
+        for (index = 0; index < list.length; ++index) {
+          fn(list[index], index);
+        }
+      }
+
+      function t(key) {
+        var dict = LOCALES[currentLocale] || LOCALES.de;
+        return dict[key] || LOCALES.de[key] || key;
+      }
+
+      function setText(selector, key) {
+        var node = document.querySelector(selector);
+        if (node) {
+          node.textContent = t(key);
+        }
+      }
+
+      function setHtml(selector, key) {
+        var node = document.querySelector(selector);
+        if (node) {
+          node.innerHTML = t(key);
+        }
+      }
+
+      function setAttr(selector, attr, key) {
+        var node = document.querySelector(selector);
+        if (node) {
+          node.setAttribute(attr, t(key));
+        }
+      }
+
+      function setTextForAll(selector, key) {
+        forEachNode(document.querySelectorAll(selector), function(node) {
+          node.textContent = t(key);
+        });
+      }
+
+      function setPlaceholderForAll(selector, key) {
+        forEachNode(document.querySelectorAll(selector), function(node) {
+          node.setAttribute('placeholder', t(key));
+        });
+      }
+
+      function updateLocaleButtons() {
+        forEachNode(document.querySelectorAll('.locale-option'), function(node) {
+          var active = node.getAttribute('data-locale') === currentLocale;
+          if (active) {
+            node.classList.add('active');
+          } else {
+            node.classList.remove('active');
+          }
+          node.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      }
+
+      function requestData(url, onSuccess, onError) {
+        if (window.fetch) {
+          window.fetch(url, { cache: 'no-store' })
+            .then(function(r) { return r.json(); })
+            .then(onSuccess)
+            .catch(onError);
+          return;
+        }
+
+        var request = new XMLHttpRequest();
+        request.onreadystatechange = function() {
+          if (request.readyState !== 4) {
+            return;
+          }
+
+          if (request.status >= 200 && request.status < 300) {
+            try {
+              onSuccess(JSON.parse(request.responseText));
+            } catch (err) {
+              onError(err);
+            }
+            return;
+          }
+
+          onError(new Error('request_failed'));
+        };
+        request.open('GET', url, true);
+        request.setRequestHeader('Cache-Control', 'no-store');
+        request.send();
+      }
+
+      function detectLocale() {
+        var stored;
+        var browserLang;
+
+        try {
+          stored = window.localStorage.getItem('radlast-locale');
+        } catch (err) {
+          stored = null;
+        }
+
+        if (stored && LOCALES[stored]) {
+          return stored;
+        }
+
+        browserLang = (navigator.language || 'de').toLowerCase();
+        return browserLang.indexOf('en') === 0 ? 'en' : 'de';
+      }
+
+      function openDrawer() {
+        if (!drawer || !drawerBackdrop || !drawerToggle) {
+          return;
+        }
+
+        window.clearTimeout(drawerHideTimer);
+        drawer.classList.add('open');
+        drawerBackdrop.hidden = false;
+        drawerBackdrop.classList.add('active');
+        document.body.classList.add('drawer-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        drawerToggle.setAttribute('aria-expanded', 'true');
+      }
+
+      function closeDrawer() {
+        if (!drawer || !drawerBackdrop || !drawerToggle) {
+          return;
+        }
+
+        drawer.classList.remove('open');
+        drawerBackdrop.classList.remove('active');
+        document.body.classList.remove('drawer-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        drawerToggle.setAttribute('aria-expanded', 'false');
+        drawerHideTimer = window.setTimeout(function() {
+          drawerBackdrop.hidden = true;
+        }, 240);
+      }
+
+      function setupDrawer() {
+        drawer = document.getElementById('language-drawer');
+        drawerBackdrop = document.getElementById('drawer-backdrop');
+        drawerToggle = document.getElementById('menu-toggle');
+
+        if (!drawer || !drawerBackdrop || !drawerToggle) {
+          return;
+        }
+
+        drawerToggle.addEventListener('click', function() {
+          if (drawer.classList.contains('open')) {
+            closeDrawer();
+          } else {
+            openDrawer();
+          }
+        });
+
+        drawerBackdrop.addEventListener('click', closeDrawer);
+        document.getElementById('menu-close').addEventListener('click', closeDrawer);
+
+        forEachNode(document.querySelectorAll('.locale-option'), function(node) {
+          node.addEventListener('click', function() {
+            applyTranslations(node.getAttribute('data-locale'));
+            closeDrawer();
+          });
+        });
+
+        document.addEventListener('keydown', function(event) {
+          if (event.key === 'Escape') {
+            closeDrawer();
+          }
+        });
+      }
+
+      function applyTranslations(locale) {
+        currentLocale = LOCALES[locale] ? locale : 'de';
+
+        try {
+          window.localStorage.setItem('radlast-locale', currentLocale);
+        } catch (err) {}
+
+        document.documentElement.lang = currentLocale;
+        document.title = t('pageTitle');
+
+        setAttr('#menu-toggle', 'aria-label', 'menuOpen');
+        setAttr('#menu-toggle', 'title', 'menuOpen');
+        setAttr('#menu-close', 'aria-label', 'menuClose');
+        setAttr('#menu-close', 'title', 'menuClose');
+        setAttr('.brand-logo', 'alt', 'brandLogoAlt');
+        setText('#menu-title', 'menuTitle');
+        setText('#menu-copy', 'menuCopy');
+        setText('#menu-language-label', 'menuLanguageLabel');
+        setText('#menu-note', 'menuNote');
+        setText('.eyebrow', 'heroEyebrow');
+        setText('.brand-tagline', 'brandTagline');
+        setText('.hero-text-wrap h1', 'heroTitle');
+        setText('.hero-text', 'heroText');
+        setText('.meta-pill', 'heroMeta');
+        setText('.center-label', 'totalLabel');
+        setText('.stats .stat-card:nth-child(1) .stat-label', 'frontAxle');
+        setText('.stats .stat-card:nth-child(2) .stat-label', 'rearAxle');
+        setText('.stats .stat-card:nth-child(3) .stat-label', 'cross1');
+        setText('.stats .stat-card:nth-child(4) .stat-label', 'cross2');
+        setHtml('.cal-summary-title', 'calibrationSummaryTitle');
+        setText('.cal-summary-text', 'calibrationSummaryText');
+        setHtml('.cal-content h2', 'calibrationHeading');
+        setHtml('.cal-steps', 'calibrationSteps');
+        setText('.cal-table thead th:nth-child(1)', 'wheelHeader');
+        setText('.cal-table thead th:nth-child(2)', 'step1');
+        setText('.cal-table thead th:nth-child(3)', 'step23');
+        setTextForAll('.cal-table tbody .btn-cal-tare', 'tareSet');
+        setPlaceholderForAll('.cal-table tbody .cal-input', 'weightPlaceholder');
+        setTextForAll('.cal-table tbody .btn-cal', 'calibrate');
+        setHtml('.cal-actions .btn-tare', 'tareAllButton');
+        setHtml('#reset-link', 'factoryResetButton');
+        setHtml('#ota-summary-title', 'otaSummaryTitle');
+        setText('#ota-summary-text', 'otaSummaryText');
+        setHtml('#ota-heading', 'otaHeading');
+        setHtml('#ota-copy', 'otaCopy');
+        setAttr('#ota-file', 'aria-label', 'otaFileLabel');
+        setAttr('#ota-file', 'title', 'otaFileLabel');
+        setText('#ota-submit', 'otaButton');
+        setText('.footer-grid .footer-card:nth-child(1) .footer-title', 'aboutTitle');
+        setText('.footer-grid .footer-card:nth-child(1) p', 'aboutText');
+        setHtml('.footer-grid .footer-card:nth-child(2) p', 'brandBody');
+        setText('.footer-links a:nth-child(2)', 'shopLink');
+        setText('.footer-links a:nth-child(3)', 'aboutLink');
+        updateLocaleButtons();
+      }
+
+      function bindResetConfirmation() {
+        var resetLink = document.getElementById('reset-link');
+        if (!resetLink) {
+          return;
+        }
+
+        resetLink.addEventListener('click', function(event) {
+          event.preventDefault();
+          window.confirm(t('confirmReset'));
+        });
+      }
+
+      function isPhoneLike() {
+        return window.matchMedia('(max-width: 780px)').matches &&
+          (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
+      }
+
+      function ensurePowderStorm() {
+        if (powderStorm) {
+          return powderStorm;
+        }
+
+        powderStorm = document.createElement('div');
+        powderStorm.className = 'powder-storm';
+        powderStorm.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(powderStorm);
+        return powderStorm;
+      }
+
+      function clearPowderStorm() {
+        if (powderStorm) {
+          powderStorm.innerHTML = '';
+        }
+      }
+
+      function spawnPowderPuff(container) {
+        var puff = document.createElement('span');
+        var size = 10 + Math.random() * 16;
+
+        puff.className = 'powder-puff';
+        puff.style.left = (Math.random() * 100).toFixed(2) + '%';
+        puff.style.width = size.toFixed(1) + 'px';
+        puff.style.height = size.toFixed(1) + 'px';
+        puff.style.setProperty('--drift', ((Math.random() * 180) - 90).toFixed(1) + 'px');
+        puff.style.setProperty('--spin', ((Math.random() * 180) - 90).toFixed(1) + 'deg');
+        puff.style.setProperty('--flake-opacity', (0.45 + Math.random() * 0.4).toFixed(2));
+        puff.style.animationDuration = (0.95 + Math.random() * 0.65).toFixed(2) + 's';
+        puff.style.animationDelay = (Math.random() * 0.22).toFixed(2) + 's';
+        container.appendChild(puff);
+      }
+
+      function triggerPowderStorm() {
+        var now = Date.now();
+        var container;
+        var index;
+
+        if (!isPhoneLike() || powderActive || now - lastShakeAt < 4500) {
+          return;
+        }
+
+        lastShakeAt = now;
+        powderActive = true;
+        container = ensurePowderStorm();
+
+        clearPowderStorm();
+        container.className = 'powder-storm active';
+        document.body.classList.add('powder-burst');
+
+        for (index = 0; index < 34; ++index) {
+          spawnPowderPuff(container);
+        }
+
+        window.setTimeout(function() {
+          container.className = 'powder-storm';
+          document.body.classList.remove('powder-burst');
+          powderActive = false;
+        }, 1500);
+
+        window.setTimeout(clearPowderStorm, 1900);
+      }
+
+      function handleMotion(event) {
+        var acc;
+        var energy;
+        var delta;
+
+        if (!isPhoneLike() || !event.accelerationIncludingGravity) {
+          return;
+        }
+
+        acc = event.accelerationIncludingGravity;
+        energy = Math.abs(acc.x || 0) + Math.abs(acc.y || 0) + Math.abs(acc.z || 0);
+
+        if (lastMotionEnergy === null) {
+          lastMotionEnergy = energy;
+          return;
+        }
+
+        delta = Math.abs(energy - lastMotionEnergy);
+        lastMotionEnergy = energy * 0.6 + lastMotionEnergy * 0.4;
+
+        if (delta > 18) {
+          triggerPowderStorm();
+        }
+      }
+
+      function enableShakeListener() {
+        window.addEventListener('devicemotion', handleMotion, { passive: true });
+      }
+
+      function setupShakeEasterEgg() {
+        ensurePowderStorm();
+
+        if (typeof window.DeviceMotionEvent === 'undefined') {
+          return;
+        }
+
+        if (typeof window.DeviceMotionEvent.requestPermission === 'function') {
+          window.addEventListener('touchstart', function requestMotionPermission() {
+            window.DeviceMotionEvent.requestPermission()
+              .then(function(state) {
+                if (state === 'granted') {
+                  enableShakeListener();
+                }
+              })
+              .catch(function() {});
+          }, { passive: true, once: true });
+          return;
+        }
+
+        enableShakeListener();
+      }
+
+      setupDrawer();
+      bindResetConfirmation();
+      applyTranslations(detectLocale());
+      setupShakeEasterEgg();
+    })();
+  </script>
+</body>
+</html>

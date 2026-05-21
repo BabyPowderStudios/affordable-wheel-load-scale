@@ -1,0 +1,132 @@
+name: Release Firmware
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build And Release Firmware
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: requirements-ci.txt
+
+      - name: Install PlatformIO Core
+        run: python -m pip install -r requirements-ci.txt
+
+      - name: Build firmware
+        run: python -m platformio run -e esp32s3
+
+      - name: Prepare release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          VERSION="${GITHUB_REF_NAME}"
+          PREFIX="radlastwaage-${VERSION}"
+          BUILD_DIR=".pio/build/esp32s3"
+          RELEASE_DIR="release-assets"
+          BOOT_APP0="$HOME/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin"
+
+          if [ ! -f "$BOOT_APP0" ]; then
+            echo "boot_app0.bin not found at $BOOT_APP0" >&2
+            exit 1
+          fi
+
+          mkdir -p "$RELEASE_DIR"
+
+          cp "$BUILD_DIR/firmware.bin" "$RELEASE_DIR/${PREFIX}-firmware.bin"
+          cp "$BUILD_DIR/bootloader.bin" "$RELEASE_DIR/${PREFIX}-bootloader.bin"
+          cp "$BUILD_DIR/partitions.bin" "$RELEASE_DIR/${PREFIX}-partitions.bin"
+          cp "$BOOT_APP0" "$RELEASE_DIR/${PREFIX}-boot_app0.bin"
+
+          python -m esptool --chip esp32 merge-bin \
+            -o "$RELEASE_DIR/${PREFIX}-merged.bin" \
+            --flash-mode dio --flash-freq 40m --flash-size 4MB \
+            0x1000 "$RELEASE_DIR/${PREFIX}-bootloader.bin" \
+            0x8000 "$RELEASE_DIR/${PREFIX}-partitions.bin" \
+            0xe000 "$RELEASE_DIR/${PREFIX}-boot_app0.bin" \
+            0x10000 "$RELEASE_DIR/${PREFIX}-firmware.bin"
+
+          RELEASE_BASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${VERSION}"
+
+          cat > "$RELEASE_DIR/${PREFIX}-esp-web-tools-manifest.json" <<EOF
+          {
+            "name": "Affordable Wheel Load Scale",
+            "version": "${VERSION}",
+            "new_install_prompt_erase": true,
+            "builds": [
+              {
+                "chipFamily": "ESP32",
+                "parts": [
+                  {
+                    "path": "${RELEASE_BASE_URL}/${PREFIX}-bootloader.bin",
+                    "offset": 4096
+                  },
+                  {
+                    "path": "${RELEASE_BASE_URL}/${PREFIX}-partitions.bin",
+                    "offset": 32768
+                  },
+                  {
+                    "path": "${RELEASE_BASE_URL}/${PREFIX}-boot_app0.bin",
+                    "offset": 57344
+                  },
+                  {
+                    "path": "${RELEASE_BASE_URL}/${PREFIX}-firmware.bin",
+                    "offset": 65536
+                  }
+                ]
+              }
+            ]
+          }
+          EOF
+
+          cat > "$RELEASE_DIR/RELEASE_NOTES.md" <<EOF
+          ## Browser-Friendly Assets
+
+          - `${PREFIX}-merged.bin`: full flash image for browser flashers that accept a single local binary at address `0x0`
+          - `${PREFIX}-esp-web-tools-manifest.json`: manifest for ESP Web Tools-compatible installers
+          - `${PREFIX}-firmware.bin`: application image for the built-in dashboard OTA uploader
+          - `${PREFIX}-sha256.txt`: SHA-256 checksums for all versioned release files
+
+          ## Recommended End-User Flow
+
+          1. Download `${PREFIX}-merged.bin` from this release.
+          2. Flash it with a browser-based ESP flasher that supports local files and address `0x0`.
+          3. After the first install, later updates can be distributed from the dashboard with `${PREFIX}-firmware.bin`.
+
+          The release also contains the split boot images and an ESP Web Tools manifest for hosted one-click installers.
+          EOF
+
+          (
+            cd "$RELEASE_DIR"
+            sha256sum "${PREFIX}-"* > "${PREFIX}-sha256.txt"
+          )
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.ref_name }}
+          body_path: release-assets/RELEASE_NOTES.md
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/radlastwaage-${{ github.ref_name }}-firmware.bin
+            release-assets/radlastwaage-${{ github.ref_name }}-bootloader.bin
+            release-assets/radlastwaage-${{ github.ref_name }}-partitions.bin
+            release-assets/radlastwaage-${{ github.ref_name }}-boot_app0.bin
+            release-assets/radlastwaage-${{ github.ref_name }}-merged.bin
+            release-assets/radlastwaage-${{ github.ref_name }}-esp-web-tools-manifest.json
+            release-assets/radlastwaage-${{ github.ref_name }}-sha256.txt
