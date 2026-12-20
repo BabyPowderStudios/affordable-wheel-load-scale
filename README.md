@@ -241,6 +241,8 @@ The native test run requires a local C and C++ compiler. If `gcc` and `g++` are 
 - Then recalibrate with a known reference weight.
 - Pay special attention to the wiring of the four half-bridge cells on each platform.
 
+For a German guide to the build, wiring and calibration, see [DIY-Radlastwaage bauen](https://www.babypowderstudios.de/wissensdatenbank/diy-radlastwaage/).
+
 ## Lizenz
 
 This repository is licensed under MIT. See [LICENSE](LICENSE) for details.
